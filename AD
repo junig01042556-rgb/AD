@@ -1,0 +1,32 @@
+local P=game:GetService("Players")
+local U=game:GetService("UserInputService")
+local R=game:GetService("RunService")
+local p=P.LocalPlayer
+local c=workspace.CurrentCamera
+local a=false
+local range=100
+local function target()
+ local best,dist=nil,range
+ for _,v in ipairs(P:GetPlayers())do
+  if v~=p and v.Character then
+   local h=v.Character:FindFirstChild("Head")
+   if h then
+    local d=(h.Position-c.CFrame.Position).Magnitude
+    if d<dist then best,dist=h,d end
+   end
+  end
+ end
+ return best
+end
+U.InputBegan:Connect(function(i)
+ if i.UserInputType==Enum.UserInputType.MouseButton2 then a=true end
+end)
+U.InputEnded:Connect(function(i)
+ if i.UserInputType==Enum.UserInputType.MouseButton2 then a=false end
+end)
+R.RenderStepped:Connect(function()
+ if a then
+  local h=target()
+  if h then c.CFrame=CFrame.lookAt(c.CFrame.Position,h.Position) end
+ end
+end)
